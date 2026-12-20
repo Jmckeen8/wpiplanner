@@ -1,0 +1,15 @@
+Based on the original WPI Scheduler project by:
+ - Henrique Polido
+ - Ryan Danas
+ - Douglas Lally
+Source code: 
+ - https://github.com/Nican/wpischeduler
+
+Updated for compatibility with Workday schedule data by:
+ - Jordyn McKeen <jdmckeen@wpi.edu>
+ - Nick Markou <nmmarkou@wpi.edu>
+Source code:
+ - https://github.com/Jmckeen8/wpiplanner
+ - https://github.com/Jmckeen8/WorkdayToPlannerConverter
+
+In collaboration with the WPI IT Web Development Team for providing official hosting.

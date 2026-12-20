@@ -1,0 +1,20 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "chrome",
+      "request": "launch",
+      "name": "Debug GWT in Chrome",
+      "url": "http://localhost:8080",
+      "webRoot": "${workspaceFolder}/target/dist",
+      "sourceMaps": true,
+      "sourceMapPathOverrides": {
+        "http://127.0.0.1:9876/sourcemaps/scheduler/*": "${workspaceFolder}/src/main/java/*",
+        "http://localhost:9876/sourcemaps/scheduler/*": "${workspaceFolder}/src/main/java/*"
+      },
+      "skipFiles": [
+        "**/com/google/gwt/**"
+      ]
+    }
+  ]
+}
