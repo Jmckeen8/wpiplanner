@@ -4,7 +4,10 @@ public enum Term {
 	A("A"),
 	B("B"),
 	C("C"),
-	D("D");
+	D("D"),
+	LS("LS"),
+	E1("E1"),
+	E2("E2");
 
 	public final String name;
 

@@ -11,8 +11,8 @@ public class ScheduleDB implements Serializable {
 	
 	/** A Schedule is a list of departments */
 	public ArrayList<Department> departments = new ArrayList<Department>();
-	/** School Year this schedule is for; e.g academic year 2012-2013 = 2012 */
-	public int SchoolYear;
+	/** School Year this schedule is for; e.g "2026 - 2027 Academic Year" */
+	public String SchoolYear;
 	/** Data this DB was generated */
 	//public Date generated; // TODO live async schedDB updates
 	

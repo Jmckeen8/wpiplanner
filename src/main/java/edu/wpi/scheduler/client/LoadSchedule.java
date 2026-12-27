@@ -79,49 +79,21 @@ public class LoadSchedule extends ComplexPanel implements ReadyStateChangeHandle
 
 		String response = xmlHttpRequest.getResponseText();
 		xmlHttpRequest = null;
-
-		//Try loading as XML
-		try{ 
-			Scheduler.loadScheduler(loadXML(response));
-			return; 
-		} catch(Exception e){
-			//IE has an error that will not understand the <?xml version="1.1" encoding="UTF-8"?>
-			//A possible fix is either to:
-			//Change "1.1" to "1.0"
-			//Or remove the line entirely.
-			try{ 
-				//Remove the first line
-				String newResponse = response.substring(response.indexOf("\n"));
-				Scheduler.loadScheduler(loadXML(newResponse));
-				return; 
-			} catch(Exception e2){
-			}
-			
-			GWT.log(e.toString());
-		}
 		
-		//Try loading as JSON
+		//Try loading Workday JSON
 		try{ 
-			Scheduler.loadScheduler(loadJSON(response));
+			Scheduler.loadScheduler(loadWorkdayJSON(response));
 			return; 
 		} catch(Exception e){
 		}
 		
-		Window.alert("Unable to parse database. What kind of data am I getting?");
-	}
-	
-	private ScheduleDB loadJSON(String response)
-	{
-		SchedJSONParser parser = new SchedJSONParser();
-		JSONObject jsonDocument = JSONParser.parseLenient(response).isObject();
-		return parser.parse(jsonDocument.get("departments").isArray());
-	}
-	
-	private ScheduleDB loadXML(String response)
-	{
-		SchedXMLParser parser = new SchedXMLParser();
-		return parser.parse(XMLParser.parse(response));
+		Window.alert("Unable to parse schedule data. Please try clearing your browser cache and cookies for this website. If this issue persists, please contact WPI Information Technology Services.");
 	}
 
+	private ScheduleDB loadWorkdayJSON(String response){
+		WorkdaySchedJSONParser parser = new WorkdaySchedJSONParser();
+		JSONObject jsonDocument = JSONParser.parseStrict(response).isObject();
+		return parser.parse(jsonDocument.get("Report_Entry").isArray());
+	}
 
 }

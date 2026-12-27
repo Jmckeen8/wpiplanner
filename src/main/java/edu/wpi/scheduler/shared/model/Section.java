@@ -16,10 +16,14 @@ public class Section implements Serializable {
 	
 	/** Reference to parent course */
 	public Course course;
-	/** Course Registration Number */
-	public long crn;
+	/** Workday Course Section Reference ID */
+	public long refID;
 	/** Section number; e.g. A03 */
 	public String number;
+	/** Section type; e.g. lecture, lab */
+	public String type;
+	/** Professor of this period */
+	public String professor;
 	/** Total seats for this section */
 	public int seats;
 	/** seats - numRegistered = seatsAvailable */
@@ -28,21 +32,20 @@ public class Section implements Serializable {
 	public String semester;
 	/** Term(s) section is offered; e.g. A Term, B Term */
 	public String term;
-	/** Internal note system for marking classes a special */
-	/*
-	 * TODO: Nican: What? Example = "Need special approval" Ryan: This is
-	 * probably used for things like HUA seminars that need to be signed; do we
-	 * care about this field?
-	 */
+	/** Workday section public notes */
 	public String note;
 	/** List of class periods; lecture, lab, etc */
 	public List<Period> periods = new ArrayList<Period>();
-	/** Course description for individual section */
+	/** Description for individual section */
 	public String description;
-
+	/** Number of people on the waitlist */
 	public int actualWaitlist;
-
+	/** Total waitlist capacity */
 	public int maxWaitlist;
+	/** Workday course section cluster */
+	public String cluster;
+	/** Whether this section is an interest list section */
+	public boolean isInterestList;
 
 	public List<Term> getTerms() {
 		ArrayList<Term> terms = new ArrayList<Term>();
@@ -71,31 +74,20 @@ public class Section implements Serializable {
 	}
 	
 	public boolean hasAvailableSats() {
-		for (Period p:this.periods) {
-			if (p.isPeriodFilled()) {
-				return false;
-			}
-		}
-		return true;
-		
-		/*
 		if (seatsAvailable > 0) 
 			return true;
 		
-		if(seatsAvailable == 0 && seats == 0)
-			return true;
+		// if(seatsAvailable == 0 && seats == 0)
+		// 	return true;
 		
 		return false;	
-		*/	
 	}
 	
 	public boolean hasAvailableWaitlist() {
-		for (Period p:this.periods) {
-			if (p.isPeriodWaitlistFilled()) {
-				return false;
-			}
+		if (maxWaitlist - actualWaitlist <= 0) {
+			return false;
 		}
-		//number+="<span style=\"color: blue; font-weight: bold;\" title=\"There are no seats left, but there is spots left on the waitlist.\">&#9888;</span>";
+		//number+="<span style=\"color: blue; font-weight: bold;\" title=\"There are no seats left, but there are spots left on the waitlist.\">&#9888;</span>";
 		return true;
 	}
 }

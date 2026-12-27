@@ -31,7 +31,7 @@ public class Scheduler implements EntryPoint {
 	public void onModuleLoad() {
 
 		XMLHttpRequest xmlHttpRequest = XMLHttpRequest.create();
-		xmlHttpRequest.open("GET", "new.schedb");
+		xmlHttpRequest.open("GET", "prod-data-raw.json");
 
 		LoadSchedule load = new LoadSchedule(xmlHttpRequest);
 
