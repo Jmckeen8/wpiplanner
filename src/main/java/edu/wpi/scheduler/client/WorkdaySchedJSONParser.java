@@ -41,15 +41,35 @@ public class WorkdaySchedJSONParser {
 	}
 	
 	private List<ScheduleDB> parseDB(JSONArray document) {
-		int size = document.size();
+		
 		// Loop through every course section entry in Workday JSON
+		int size = document.size();
 		for (int i = 0; i < size; i++){
+			
+			// Establish section JSONObject for this section entry in Workday JSON
 			JSONObject section = document.get(i).isObject();
+
 			// Check to ensure section is not canceled. If it is, skip it.
 			if(!(section.get("Section_Status").isString().stringValue().equals("Canceled: Preliminary"))){
-				String sectionYearStr = section.get("Academic_Year").isString().stringValue();
-				ScheduleDB sectionYearSchDB = this.getScheduleDBForAY(sectionYearStr);
 				
+				// Get ScheduleDB object for the academic year this section belongs to
+				String sectionYearStr = section.get("Academic_Year").isString().stringValue();
+				ScheduleDB scheduleDB = this.getScheduleDBForAY(sectionYearStr);
+
+				// Check whether this section lists multiple subjects (likely crosslisted)
+				// If so, move it to the queue, and then continue to the next section.
+				if(section.get("Subject").isString().stringValue().contains(";")){
+					queuedSections.add(section);
+				}
+
+				// Otherwise, this section has a single subject, and we can proceed
+				else {
+					// Get department object matching this section's subject.
+					Department department = getDepartment(section, scheduleDB);
+
+					// Get course object matching this section's course.
+					Course course = getCourse(section, department);
+				}
 			}
 		}
 	}
@@ -72,6 +92,76 @@ public class WorkdaySchedJSONParser {
 			newSchDB.SchoolYear = year;
 			scheduleDBs.add(newSchDB);
 			return newSchDB;
+		}
+	}
+
+	// Given a JSONObject section and a ScheduleDB object, obtain the Department object or create it
+	private Department getDepartment(JSONObject section, ScheduleDB scheduleDB){
+
+		// Get department name from section
+		String subject = section.get("Subject").isString().stringValue();
+
+		// Attempt to find existing Department object
+		Optional<Department> matchDept = scheduleDB.departments.stream()
+															   .filter(department -> subject.equals(department.name))
+															   .findFirst();
+		// If match is present, return that
+		if(matchDept.isPresent()){
+			Department foundDept = matchDept.get();
+			return foundDept;
+		}
+		// Otherwise, create a new Department object
+		else {
+			// Get department abbreviation
+			String courseSecString = section.get("Course Section").isString().stringValue();
+			String abbreviation = courseSecString.substring(0, courseSecString.indexOf(" "));
+
+			// Create object
+			Department newDept = new Department(scheduleDB);
+			newDept.name = subject;
+			newDept.abbreviation = abbreviation;
+			scheduleDB.departments.add(newDept);
+			return newDept;
+		}
+	} 
+
+	// Given a JSONObject section and a Department object, obtain the course object or create it
+	private Course getCourse(JSONObject section, Department department){
+
+		// Get course number
+		String courseSecString = section.get("Course Section").isString().stringValue();
+		String number = courseSecString.substring(courseSecString.indexOf(" "), courseSecString.indexOf("-"));
+
+		// Attempt to find existing Course object
+		Optional<Course> matchCourse = department.courses.stream()
+														 .filter(course -> number.equals(course.number))
+														 .findFirst();
+		// If match is present, return that
+		if(matchCourse.isPresent()){
+			Course foundCourse = matchCourse.get();
+			return foundCourse;
+		}
+		// Otherwise, create a new Course object
+		else {
+			// Get course name
+			String name = "";
+			try {
+				String courseTitleStr = section.get("Course_Title").isString().stringValue();
+				name = courseTitleStr.substring(courseTitleStr.indexOf("-") + 2, courseTitleStr.length());
+			} catch (Exception e) {
+				name = courseSecString.substring((courseSecString.indexOf("- ") + 2));
+			}
+			// Get course description
+			// TODO: use Course_Description instead of Course_Section_Description for ST courses
+			String description = section.get("Course_Section_Description").isString().stringValue();
+
+			// Create object
+			Course newCourse = new Course(department);
+			newCourse.number = number;
+			newCourse.name = name;
+			newCourse.description = description;
+			department.courses.add(newCourse);
+			return newCourse;
 		}
 	}
 }
