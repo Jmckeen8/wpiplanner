@@ -132,7 +132,7 @@ public class WorkdaySchedJSONParser {
 		// Otherwise, create a new Department object
 		else {
 			// Get department abbreviation
-			String courseSecString = sectionJSON.get("Course Section").isString().stringValue();
+			String courseSecString = sectionJSON.get("Course_Section").isString().stringValue();
 			String abbreviation = courseSecString.substring(0, courseSecString.indexOf(" "));
 
 			// Create object
@@ -145,10 +145,10 @@ public class WorkdaySchedJSONParser {
 	} 
 
 	// Given a JSONObject section and a Department object, obtain the course object or create it
-	private Course getCourse(JSONObject section, Department department){
+	private Course getCourse(JSONObject sectionJSON, Department department){
 
 		// Get course number
-		String courseSecString = section.get("Course_Section").isString().stringValue();
+		String courseSecString = sectionJSON.get("Course_Section").isString().stringValue();
 		String number = courseSecString.substring(courseSecString.indexOf(" "), courseSecString.indexOf("-"));
 
 		// Attempt to find existing Course object
@@ -163,21 +163,28 @@ public class WorkdaySchedJSONParser {
 		// Otherwise, create a new Course object
 		else {
 			// Get course name
-			String courseTitleStr = section.get("Course_Title").isString().stringValue();
+			String courseTitleStr = sectionJSON.get("Course_Title").isString().stringValue();
 			String courseName = courseTitleStr.substring(courseTitleStr.indexOf("-") + 2);
 
 			// Get course section name
 			String courseSectionName = courseSecString.substring((courseSecString.indexOf("- ") + 2));
 
 			// Get course description
-			// If course is a special topics course, use Course_Description
-			// Otherwise, use Course_Section_Description (covering for Workday's incompetency)
-			// Criteria for spcial topics course: Course Name and Course Section Name do not match
+			
 			String description = "";
-			if(!(courseName.toLowerCase().equals(courseSectionName.toLowerCase()))){
-				description = section.get("Course_Description").isString().stringValue();
-			} else {
-				description = section.get("Course_Section_Description").isString().stringValue();
+			if(sectionJSON.get("Course_Section_Description") != null && sectionJSON.get("Course_Description") != null){
+				// If course is a special topics course, use Course_Description
+				// Otherwise, use Course_Section_Description (covering for Workday's incompetency)
+				// Criteria for spcial topics course: Course Name and Course Section Name do not match
+				if(!(courseName.toLowerCase().equals(courseSectionName.toLowerCase()))){
+					description = sectionJSON.get("Course_Description").isString().stringValue();
+				} else {
+					description = sectionJSON.get("Course_Section_Description").isString().stringValue();
+				}
+			} else if (sectionJSON.get("Course_Section_Description") == null && sectionJSON.get("Course_Description") != null){
+				description = sectionJSON.get("Course_Description").isString().stringValue();
+			} else if (sectionJSON.get("Course_Section_Description") != null && sectionJSON.get("Course_Description") == null){
+				description = sectionJSON.get("Course_Section_Description").isString().stringValue();
 			}
 
 			// Create object
@@ -282,7 +289,13 @@ public class WorkdaySchedJSONParser {
 		}
 
 		// Description
-		newSection.description = sectionJSON.get("Course_Section_Description").isString().stringValue();
+		String description = "";
+		if(sectionJSON.get("Course_Section_Description") != null){
+			description = sectionJSON.get("Course_Section_Description").isString().stringValue();
+		} else if(sectionJSON.get("Course_Description") != null){
+			description = sectionJSON.get("Course_Description").isString().stringValue();
+		}
+		newSection.description = description;
 
 		// Actual Waitlist
 		String waitlistCapacityString = sectionJSON.get("Waitlist_Waitlist_Capacity").isString().stringValue();
