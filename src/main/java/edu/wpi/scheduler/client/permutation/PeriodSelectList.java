@@ -52,7 +52,7 @@ public class PeriodSelectList extends FlowPanel implements
 
 		private String getName() {
 			if (section.periods.size() > 0)
-				return section.periods.get(0).professor;
+				return section.professor;
 
 			return "Unkown";
 		}

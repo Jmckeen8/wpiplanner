@@ -20,7 +20,7 @@ public class StorageSharing {
 		String output = "01"; // Version
 
 		for (Section section : permutation.sections) {
-			output += getCrnHex(section.crn);
+			output += getRefIDHex(section.refID);
 		}
 		
 //		Storage localStorage = Storage.getLocalStorageIfSupported();
@@ -35,14 +35,14 @@ public class StorageSharing {
 		return output;
 	}
 
-	private static String getCrnHex(long crn) {
-		String hex = Long.toHexString(crn).toUpperCase();
+	private static String getRefIDHex(long refID) {
+		String hex = Long.toHexString(refID).toUpperCase();
 
-		while (hex.length() < 18)
+		while (hex.length() < 6)
 			hex = "0" + hex;
 
-		if (hex.length() > 18)
-			Window.alert("Error! CRN is too large" + crn);
+		if (hex.length() > 6)
+			Window.alert("Error! Reference ID is too large" + refID);
 
 		return hex;
 
@@ -53,10 +53,10 @@ public class StorageSharing {
 
 		SchedulePermutation permutation = new SchedulePermutation();
 
-		for (int i = 2; i < code.length(); i += 18) {
-			long crn = Long.parseLong(code.substring(i, i + 18), 16);
+		for (int i = 2; i < code.length(); i += 6) {
+			long refID = Long.parseLong(code.substring(i, i + 6), 16);
 
-			Section section = Scheduler.getDatabase().getSectionByCRN(crn);
+			Section section = Scheduler.getDatabase().getSectionByRefID(refID);
 
 			if (section != null)
 				permutation.sections.add(section);

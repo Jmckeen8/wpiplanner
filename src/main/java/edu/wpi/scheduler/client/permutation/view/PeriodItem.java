@@ -35,11 +35,11 @@ public class PeriodItem extends FlowPanel implements ClickHandler {
 		this.period = period;
 		this.term = term;
 		
-		String personHTML = personIcon.getHTML() + " " + period.seatsAvailable + "/" + period.seats;
-		String waitlistHTML = clockIcon.getHTML() + " " + period.actualWaitlist + "/" + period.maxWaitlist;
+		String personHTML = personIcon.getHTML() + " " + period.section.seatsAvailable + "/" + period.section.seats;
+		String waitlistHTML = clockIcon.getHTML() + " " + period.section.actualWaitlist + "/" + period.section.maxWaitlist;
 		
 		title.setText(period.section.course.department.abbreviation + " " + period.section.course.number);
-		type.setText(period.type);
+		type.setText(period.section.type);
 		seats.setHTML(personHTML + " " + waitlistHTML);
 		
 		type.getElement().getStyle().setFontSize(11, Unit.PX);

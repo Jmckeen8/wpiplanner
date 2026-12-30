@@ -55,10 +55,8 @@ public class CourseDescriptionInfo extends Composite {
 		int waitlistAvailable = 0;
 
 		for (Section section : course.sections) {
-			for (Period period : section.periods) {
-				if (!professors.contains(period.professor))
-					professors.add(period.professor);
-			}
+			if (!professors.contains(section.professor))
+				professors.add(section.professor);
 
 			seats += section.seats;
 			seatsAvailable += section.seatsAvailable;

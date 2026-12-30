@@ -18,14 +18,14 @@ public class PeriodDataGrid extends CellTable<Period> {
 		addColumn(new TextColumn<Period>() {
 			@Override
 			public String getValue(Period period) {
-				return period.specificSection;
+				return period.section.number;
 			}
 		}, "Section");
 		
 		addColumn(new TextColumn<Period>() {
 			@Override
 			public String getValue(Period period) {
-				return period.professor;
+				return period.section.professor;
 			}
 		}, "Professor");
 
@@ -39,21 +39,21 @@ public class PeriodDataGrid extends CellTable<Period> {
 		addColumn(new TextColumn<Period>() {
 			@Override
 			public String getValue(Period period) {
-				return period.type;
+				return period.section.type;
 			}
 		}, "Type");
 		
 		addColumn(new TextColumn<Period>() {
 			@Override
 			public String getValue(Period period) {
-				return period.seatsAvailable + "/" + period.seats;
+				return period.section.seatsAvailable + "/" + period.section.seats;
 			}
 		}, "Seats Available");
 		
 		addColumn(new TextColumn<Period>() {
 			@Override
 			public String getValue(Period period) {
-				return period.actualWaitlist + "/" + period.maxWaitlist;
+				return period.section.actualWaitlist + "/" + period.section.maxWaitlist;
 			}
 		}, "Waitlist Spots Occupied");
 

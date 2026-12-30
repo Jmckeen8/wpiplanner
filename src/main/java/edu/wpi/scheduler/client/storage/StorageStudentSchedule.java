@@ -183,7 +183,7 @@ public class StorageStudentSchedule {
 		for (int i = 2; i < shareCode.length(); i += 18) {
 			long crn = Long.parseLong(shareCode.substring(i, i + 18), 16);
 
-			Section thisSection = Scheduler.getDatabase().getSectionByCRN(crn);
+			Section thisSection = Scheduler.getDatabase().getSectionByRefID(crn);
 
 			if (thisSection != null) {
 				Course course = thisSection.course;
@@ -192,7 +192,7 @@ public class StorageStudentSchedule {
 					continue;
 				}
 				for (Section section : course.sections) {
-					if(thisSection.crn != section.crn) {
+					if(thisSection.refID != section.refID) {
 						producer.denySection(section);
 					}
 				}

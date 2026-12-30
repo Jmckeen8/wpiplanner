@@ -93,7 +93,7 @@ public class LoadSchedule extends ComplexPanel implements ReadyStateChangeHandle
 	private ScheduleDB loadWorkdayJSON(String response){
 		WorkdaySchedJSONParser parser = new WorkdaySchedJSONParser();
 		JSONObject jsonDocument = JSONParser.parseStrict(response).isObject();
-		return parser.parse(jsonDocument.get("Report_Entry").isArray());
+		return parser.parse(jsonDocument.get("Report_Entry").isArray()).get(0);  //TODO: Temporary .get(0) until multi-year schedule handling is more fleshed out
 	}
 
 }
