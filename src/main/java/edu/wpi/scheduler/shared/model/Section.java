@@ -28,8 +28,6 @@ public class Section implements Serializable {
 	public int seats;
 	/** seats - numRegistered = seatsAvailable */
 	public int seatsAvailable;
-	/** Semester section is apart of; e.g. Fall 2012, Spring 2013 */
-	public String semester;
 	/** Term(s) section is offered; e.g. A Term, B Term */
 	public String term;
 	/** Workday section public notes */

@@ -197,17 +197,65 @@ public class WorkdaySchedJSONParser {
 		newSection.isSpecialTopic = isSpecialtopic;
 
 
+		// Ascertain whether this is an interest list section
+		Boolean isInterestList = false;
+		if(courseSecString.contains("Interest List")){
+			isInterestList = true;
+		}
+		newSection.isInterestList = isInterestList;
+
 		// Section reference ID
 		String refIDString = sectionJSON.get("cour_sec_def_referenceID").isString().stringValue();
 		newSection.refID = Long.parseLong(refIDString.substring(28, 34));
 
 		// Section number
+		// If interest list, set to "Interest List"
 		// If special topics, use section number to end of string (including name)
 		// Otherwise, use just the section number
-		if(isSpecialtopic){
+		if(isInterestList){
+			newSection.number = "Interest List";
+		} else if(isSpecialtopic){
 			newSection.number = courseSecString.substring(courseSecString.indexOf("-") + 1);
 		} else {
 			newSection.number = courseSecString.substring(courseSecString.indexOf("-") + 1, courseSecString.indexOf(" - "));
 		}
+
+		// Type
+		newSection.type = sectionJSON.get("Instructional_Format").isString().stringValue();
+
+		// Professor
+		if(sectionJSON.get("Instructors") != null){
+			newSection.professor = sectionJSON.get("Instructors").isString().stringValue();
+		} else if(isInterestList) {
+			newSection.professor = "N/A";
+		} else {
+			newSection.professor = "Not Assigned";
+		}
+
+		// Seats
+		String enrolledCapacityString = sectionJSON.get("Enrolled_Capacity").isString().stringValue();
+		int seats = Integer.parseInt(enrolledCapacityString.substring(enrolledCapacityString.indexOf("/") + 1, enrolledCapacityString.length()));
+		newSection.seats = seats;
+
+		// Seats Available
+		int enrolled = Integer.parseInt(enrolledCapacityString.substring(0, enrolledCapacityString.indexOf("/")));
+		int seatsAvailable = seats - enrolled;
+		newSection.seatsAvailable = seatsAvailable;
+
+		// Term(s)
+		String termString = sectionJSON.get("Starting_Academic_Period_Type").isString().toString();
+		String term = "";
+		if (termString.equals("Fall")){
+			term = "A Term, B Term";
+		} else if (termString.equals("Spring")){
+			term = "C Term, D Term";
+		} else if (termString.equals("Graduate Studies Spring Late Start")){
+			term = "LS Term";
+		} else if (termString.equals("Summer")){
+			term = "E1 Term, E2 Term";
+		} else {
+			term = termString;
+		}
+		newSection.term = term;
 	}
 }
