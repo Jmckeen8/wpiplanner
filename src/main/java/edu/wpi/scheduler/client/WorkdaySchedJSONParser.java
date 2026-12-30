@@ -6,14 +6,12 @@ import java.util.List;
 import java.util.Optional;
 
 import com.google.gwt.json.client.JSONArray;
-import com.google.gwt.json.client.JSONNumber;
 import com.google.gwt.json.client.JSONObject;
 
 import edu.wpi.scheduler.shared.model.Course;
 import edu.wpi.scheduler.shared.model.DayOfWeek;
 import edu.wpi.scheduler.shared.model.Department;
 import edu.wpi.scheduler.shared.model.Period;
-import edu.wpi.scheduler.shared.model.PeriodType;
 import edu.wpi.scheduler.shared.model.ScheduleDB;
 import edu.wpi.scheduler.shared.model.Section;
 import edu.wpi.scheduler.shared.model.Time;
@@ -71,10 +69,28 @@ public class WorkdaySchedJSONParser {
 					Course course = getCourse(sectionJSON, department);
 
 					// Build section and period objects
-					Section section = buildSection(sectionJSON, course);
+					buildSection(sectionJSON, course);
 				}
 			}
 		}
+
+		// Process queued sections
+		for (JSONObject sectionJSON : queuedSections){
+			// Get ScheduleDB object for the academic year this section belongs to
+			String sectionYearStr = sectionJSON.get("Academic_Year").isString().stringValue();
+			ScheduleDB scheduleDB = getScheduleDBForAY(sectionYearStr);
+
+			// Get department object matching this section's subject.
+			Department department = getDepartment(sectionJSON, scheduleDB);
+
+			// Get course object matching this section's course.
+			Course course = getCourse(sectionJSON, department);
+
+			// Build section and period objects
+			buildSection(sectionJSON, course);
+		}
+
+		return scheduleDBs;
 	}
 
 	// Given a string input with the academic year, retrieve the corresponding ScheduleDB object for that year.
@@ -174,7 +190,7 @@ public class WorkdaySchedJSONParser {
 		}
 	}
 	// Given a JSONObject with Workday section data and a Course object, build appropriate Section and Period objects
-	private Section buildSection(JSONObject sectionJSON, Course course){
+	private void buildSection(JSONObject sectionJSON, Course course){
 		// Create new Section object
 		Section newSection = new Section(course);
 
@@ -286,8 +302,8 @@ public class WorkdaySchedJSONParser {
 
 		// Periods
 		buildPeriods(sectionJSON, newSection);
-
-		return newSection;
+		
+		course.sections.add(newSection);
 	}
 
 	// Given Workday Section JSON object, and a partially built Section object, build the appropriate Period object(s) and return the list
