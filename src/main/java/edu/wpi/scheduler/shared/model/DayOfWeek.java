@@ -8,13 +8,13 @@ import com.google.gwt.user.client.rpc.IsSerializable;
 public enum DayOfWeek implements IsSerializable {
 	
 	/** Static days of the week */
-	SUNDAY("sun","Sunday"),
-	MONDAY("mon","Monday"),
-	TUESDAY("tue","Tuesday"),
-	WEDNESDAY("wed","Wednesday"),
-	THURSDAY("thu","Thursday"),
-	FRIDAY("fri", "Friday"),
-	SATURDAY("sat","Saturday");
+	SUNDAY("U","Sunday"),
+	MONDAY("M","Monday"),
+	TUESDAY("T","Tuesday"),
+	WEDNESDAY("W","Wednesday"),
+	THURSDAY("R","Thursday"),
+	FRIDAY("F", "Friday"),
+	SATURDAY("S","Saturday");
 	
 	/** Easy to type name for maintaining sanity */
 	private final String shortName;

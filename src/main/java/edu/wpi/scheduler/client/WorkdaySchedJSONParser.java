@@ -47,31 +47,31 @@ public class WorkdaySchedJSONParser {
 		for (int i = 0; i < size; i++){
 			
 			// Establish section JSONObject for this section entry in Workday JSON
-			JSONObject section = document.get(i).isObject();
+			JSONObject sectionJSON = document.get(i).isObject();
 
 			// Check to ensure section is not canceled. If it is, skip it.
-			if(!(section.get("Section_Status").isString().stringValue().equals("Canceled: Preliminary"))){
+			if(!(sectionJSON.get("Section_Status").isString().stringValue().equals("Canceled: Preliminary"))){
 				
 				// Get ScheduleDB object for the academic year this section belongs to
-				String sectionYearStr = section.get("Academic_Year").isString().stringValue();
+				String sectionYearStr = sectionJSON.get("Academic_Year").isString().stringValue();
 				ScheduleDB scheduleDB = getScheduleDBForAY(sectionYearStr);
 
 				// Check whether this section lists multiple subjects (likely crosslisted)
 				// If so, move it to the queue, and then continue to the next section.
-				if(section.get("Subject").isString().stringValue().contains(";")){
-					queuedSections.add(section);
+				if(sectionJSON.get("Subject").isString().stringValue().contains(";")){
+					queuedSections.add(sectionJSON);
 				}
 
 				// Otherwise, this section has a single subject, and we can proceed
 				else {
 					// Get department object matching this section's subject.
-					Department department = getDepartment(section, scheduleDB);
+					Department department = getDepartment(sectionJSON, scheduleDB);
 
 					// Get course object matching this section's course.
-					Course course = getCourse(section, department);
+					Course course = getCourse(sectionJSON, department);
 
 					// Build section and period objects
-
+					Section section = buildSection(sectionJSON, course);
 				}
 			}
 		}
@@ -99,10 +99,10 @@ public class WorkdaySchedJSONParser {
 	}
 
 	// Given a JSONObject section and a ScheduleDB object, obtain the Department object or create it
-	private Department getDepartment(JSONObject section, ScheduleDB scheduleDB){
+	private Department getDepartment(JSONObject sectionJSON, ScheduleDB scheduleDB){
 
 		// Get department name from section
-		String subject = section.get("Subject").isString().stringValue();
+		String subject = sectionJSON.get("Subject").isString().stringValue();
 
 		// Attempt to find existing Department object
 		Optional<Department> matchDept = scheduleDB.departments.stream()
@@ -116,7 +116,7 @@ public class WorkdaySchedJSONParser {
 		// Otherwise, create a new Department object
 		else {
 			// Get department abbreviation
-			String courseSecString = section.get("Course Section").isString().stringValue();
+			String courseSecString = sectionJSON.get("Course Section").isString().stringValue();
 			String abbreviation = courseSecString.substring(0, courseSecString.indexOf(" "));
 
 			// Create object
@@ -243,7 +243,7 @@ public class WorkdaySchedJSONParser {
 		newSection.seatsAvailable = seatsAvailable;
 
 		// Term(s)
-		String termString = sectionJSON.get("Starting_Academic_Period_Type").isString().toString();
+		String termString = sectionJSON.get("Starting_Academic_Period_Type").isString().stringValue();
 		String term = "";
 		if (termString.equals("Fall")){
 			term = "A Term, B Term";
@@ -257,5 +257,104 @@ public class WorkdaySchedJSONParser {
 			term = termString;
 		}
 		newSection.term = term;
+
+		// Note
+		if (sectionJSON.get("Public_Notes") != null){
+			newSection.note = sectionJSON.get("Public_Notes").isString().stringValue();
+		} else {
+			newSection.note = null;
+		}
+
+		// Description
+		newSection.description = sectionJSON.get("Course_Section_Description").isString().stringValue();
+
+		// Actual Waitlist
+		String waitlistCapacityString = sectionJSON.get("Waitlist_Waitlist_Capacity").isString().stringValue();
+		int actualWaitlist = Integer.parseInt(waitlistCapacityString.substring(0, waitlistCapacityString.indexOf("/")));
+		newSection.actualWaitlist = actualWaitlist;
+
+		// Max Waitlist
+		int maxWaitlist = Integer.parseInt(waitlistCapacityString.substring(waitlistCapacityString.indexOf("/") + 1, waitlistCapacityString.length()));
+		newSection.maxWaitlist = maxWaitlist;
+
+		// Cluster
+		if (sectionJSON.get("CF_LRV_Cluster_Ref_ID") != null){
+			newSection.cluster = sectionJSON.get("CF_LRV_Cluster_Ref_ID").isString().stringValue();
+		} else {
+			newSection.cluster = null;
+		}
+
+		// Periods
+		buildPeriods(sectionJSON, newSection);
+
+		return newSection;
+	}
+
+	// Given Workday Section JSON object, and a partially built Section object, build the appropriate Period object(s) and return the list
+	private void buildPeriods(JSONObject sectionJSON, Section section){
+
+		// Get Period details from Workday JSON
+		String sectionDetailsString = "";
+		if (sectionJSON.get("Section_Details") == null){
+			sectionDetailsString = "Unknown |";
+		} else if (sectionJSON.get("Section_Details").isString().stringValue().equals("")){
+			sectionDetailsString = "Unknown |";
+		} else {
+			sectionDetailsString = sectionJSON.get("Section_Details").isString().stringValue();
+		}
+
+		String[] allPeriods = sectionDetailsString.split(";");
+		for (String period : allPeriods) {
+			// Create new Period object
+			Period newPeriod = new Period(section);
+
+			String[] periodDetails = period.split("(\\s\\|\\s)|(\\s\\|$)");  //index 0: location, index 1: days of week, index 2: time
+
+			if(periodDetails.length == 2) {    //if there's no location AT ALL in the schedule data for some reason =(
+				String[] periodDetailsNew = new String[3];
+				periodDetailsNew[2] = periodDetails[1];
+				periodDetailsNew[1] = periodDetails[0];
+				periodDetailsNew[0] = "Unknown";
+				periodDetails = periodDetailsNew;
+			}
+
+			// Location
+			newPeriod.location = periodDetails[0];
+
+			//this section has a meeting pattern (days/times), else values remain as above
+			if(periodDetails.length > 1) {  
+				// Days
+				String daysString = periodDetails[1];
+				newPeriod.days = getDaysOfWeek(daysString);
+
+				//Times
+				String startTimeString = periodDetails[2].substring(0, periodDetails[2].indexOf("-") - 1);
+				Time startTime = new Time(startTimeString);
+				newPeriod.startTime = startTime;
+
+				String endTimeString = periodDetails[2].substring(periodDetails[2].indexOf("-") + 2);
+				Time endTime = new Time(endTimeString);
+				newPeriod.endTime = endTime;
+			}
+
+			// Add new Period to Section Periods ArrayList
+			section.periods.add(newPeriod);
+		}
+	}
+
+	/**
+	 * Gets a list of all possible days of the week.
+	 * 
+	 * @param value
+	 * @return
+	 */
+	private HashSet<DayOfWeek> getDaysOfWeek(String value) {
+		HashSet<DayOfWeek> days = new HashSet<DayOfWeek>();
+
+		for (String day : value.split("-")) {
+			days.add(DayOfWeek.getByShortName(day));
+		}
+
+		return days;
 	}
 }

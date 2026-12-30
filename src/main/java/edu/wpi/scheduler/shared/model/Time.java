@@ -20,7 +20,7 @@ public class Time implements Comparable<Time>, Serializable {
 	}
 
 	/**
-	 * Constructs a time with input values such as "1:00PM", "8:00AM", "11:59AM"
+	 * Constructs a time with input values such as "1:00 PM", "8:00 AM", "11:59 AM"
 	 * 
 	 * @param time
 	 */
@@ -29,7 +29,7 @@ public class Time implements Comparable<Time>, Serializable {
 		boolean meridian = time.substring(length - 2).equals("AM");
 
 		this.hour = Integer.valueOf(time.substring(0, time.indexOf(":")));
-		this.minutes = Integer.valueOf(time.substring(length - 4, length - 2));
+		this.minutes = Integer.valueOf(time.substring(length - 5, length - 3));
 
 		// If we are dealing with PM, we have to transform 1PM into 13, but
 		// leave 12PM into 12.
