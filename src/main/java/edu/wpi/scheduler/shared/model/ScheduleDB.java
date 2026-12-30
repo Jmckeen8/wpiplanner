@@ -19,16 +19,16 @@ public class ScheduleDB implements Serializable {
 	public String generated;
 	
 	/**
-	 * Finds a section in the database by the the crn
-	 * @param crn The given course CRN
+	 * Finds a section in the database by the the Workday section reference ID
+	 * @param refID The given course section reference ID
 	 * @return the section, or null if the section is not found.
 	 */
-	public Section getSectionByCRN( long crn ){
+	public Section getSectionByRefID( long refID ){
 		// If the section exists, return it
 		for( Department department : this.departments ){
 			for( Course course : department.courses ){
 				for( Section section : course.sections ){
-					if( section.crn == crn )
+					if( section.refID == refID )
 						return section;
 				}
 			}

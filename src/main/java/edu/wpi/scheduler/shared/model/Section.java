@@ -46,6 +46,8 @@ public class Section implements Serializable {
 	public String cluster;
 	/** Whether this section is an interest list section */
 	public boolean isInterestList;
+	/** Whether this section is a special topic section */
+	public boolean isSpecialTopic;
 
 	public List<Term> getTerms() {
 		ArrayList<Term> terms = new ArrayList<Term>();

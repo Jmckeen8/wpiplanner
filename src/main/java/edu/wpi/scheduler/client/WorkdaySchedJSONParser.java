@@ -54,7 +54,7 @@ public class WorkdaySchedJSONParser {
 				
 				// Get ScheduleDB object for the academic year this section belongs to
 				String sectionYearStr = section.get("Academic_Year").isString().stringValue();
-				ScheduleDB scheduleDB = this.getScheduleDBForAY(sectionYearStr);
+				ScheduleDB scheduleDB = getScheduleDBForAY(sectionYearStr);
 
 				// Check whether this section lists multiple subjects (likely crosslisted)
 				// If so, move it to the queue, and then continue to the next section.
@@ -69,6 +69,9 @@ public class WorkdaySchedJSONParser {
 
 					// Get course object matching this section's course.
 					Course course = getCourse(section, department);
+
+					// Build section and period objects
+
 				}
 			}
 		}
@@ -129,7 +132,7 @@ public class WorkdaySchedJSONParser {
 	private Course getCourse(JSONObject section, Department department){
 
 		// Get course number
-		String courseSecString = section.get("Course Section").isString().stringValue();
+		String courseSecString = section.get("Course_Section").isString().stringValue();
 		String number = courseSecString.substring(courseSecString.indexOf(" "), courseSecString.indexOf("-"));
 
 		// Attempt to find existing Course object
@@ -144,24 +147,67 @@ public class WorkdaySchedJSONParser {
 		// Otherwise, create a new Course object
 		else {
 			// Get course name
-			String name = "";
-			try {
-				String courseTitleStr = section.get("Course_Title").isString().stringValue();
-				name = courseTitleStr.substring(courseTitleStr.indexOf("-") + 2, courseTitleStr.length());
-			} catch (Exception e) {
-				name = courseSecString.substring((courseSecString.indexOf("- ") + 2));
-			}
+			String courseTitleStr = section.get("Course_Title").isString().stringValue();
+			String courseName = courseTitleStr.substring(courseTitleStr.indexOf("-") + 2);
+
+			// Get course section name
+			String courseSectionName = courseSecString.substring((courseSecString.indexOf("- ") + 2));
+
 			// Get course description
-			// TODO: use Course_Description instead of Course_Section_Description for ST courses
-			String description = section.get("Course_Section_Description").isString().stringValue();
+			// If course is a special topics course, use Course_Description
+			// Otherwise, use Course_Section_Description (covering for Workday's incompetency)
+			// Criteria for spcial topics course: Course Name and Course Section Name do not match
+			String description = "";
+			if(!(courseName.toLowerCase().equals(courseSectionName.toLowerCase()))){
+				description = section.get("Course_Description").isString().stringValue();
+			} else {
+				description = section.get("Course_Section_Description").isString().stringValue();
+			}
 
 			// Create object
 			Course newCourse = new Course(department);
 			newCourse.number = number;
-			newCourse.name = name;
+			newCourse.name = courseName;
 			newCourse.description = description;
 			department.courses.add(newCourse);
 			return newCourse;
+		}
+	}
+	// Given a JSONObject with Workday section data and a Course object, build appropriate Section and Period objects
+	private Section buildSection(JSONObject sectionJSON, Course course){
+		// Create new Section object
+		Section newSection = new Section(course);
+
+
+		// Ascertain whether this is a special topics section
+		// Criteria: Course Name and Course Section Name do not match
+
+		// Get course name
+		String courseTitleStr = sectionJSON.get("Course_Title").isString().stringValue();
+		String courseName = courseTitleStr.substring(courseTitleStr.indexOf("-") + 2);
+
+		// Get course section name
+		String courseSecString = sectionJSON.get("Course_Section").isString().stringValue();
+		String courseSectionName = courseSecString.substring((courseSecString.indexOf("- ") + 2));
+
+		Boolean isSpecialtopic = false;
+		if(!(courseName.toLowerCase().equals(courseSectionName.toLowerCase()))){
+			isSpecialtopic = true;
+		}
+		newSection.isSpecialTopic = isSpecialtopic;
+
+
+		// Section reference ID
+		String refIDString = sectionJSON.get("cour_sec_def_referenceID").isString().stringValue();
+		newSection.refID = Long.parseLong(refIDString.substring(28, 34));
+
+		// Section number
+		// If special topics, use section number to end of string (including name)
+		// Otherwise, use just the section number
+		if(isSpecialtopic){
+			newSection.number = courseSecString.substring(courseSecString.indexOf("-") + 1);
+		} else {
+			newSection.number = courseSecString.substring(courseSecString.indexOf("-") + 1, courseSecString.indexOf(" - "));
 		}
 	}
 }
