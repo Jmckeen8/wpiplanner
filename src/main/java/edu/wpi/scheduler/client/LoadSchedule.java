@@ -87,7 +87,7 @@ public class LoadSchedule extends ComplexPanel implements ReadyStateChangeHandle
 		} catch(Exception e){
 		}
 		
-		Window.alert("Unable to parse schedule data. Please try clearing your browser cache and cookies for this website. If this issue persists, please contact WPI Information Technology Services.");
+		Window.alert("Unable to parse schedule data. If this issue persists, please contact WPI Information Technology Services.");
 	}
 
 	private ScheduleDB loadWorkdayJSON(String response){

@@ -149,7 +149,7 @@ public class WorkdaySchedJSONParser {
 
 		// Get course number
 		String courseSecString = sectionJSON.get("Course_Section").isString().stringValue();
-		String number = courseSecString.substring(courseSecString.indexOf(" "), courseSecString.indexOf("-"));
+		String number = courseSecString.substring(courseSecString.indexOf(" ") + 1, courseSecString.indexOf("-"));
 
 		// Attempt to find existing Course object
 		Optional<Course> matchCourse = department.courses.stream()
